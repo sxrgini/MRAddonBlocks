@@ -1,0 +1,21 @@
+{
+  "mrablocks.blockmass": "Blockmass",
+  "mrablocks.blockmass.amount": "Blockmass: %s / %s",
+  "key.morph.biomass": "Blockmass Menu",
+  "morph.gui.biomass.title": "Blockmass Menu",
+  "morph.gui.biomass.amount": "Blockmass: %s / %s",
+  "morph.gui.biomass.locked": "Blockmass hasn't been unlocked yet.",
+  "morph.gui.biomass.notInThisMode": "Blockmass is only used in DEFAULT mode (this server is in %s mode).",
+  "morph.gui.abilities.cost": "%s BM/s",
+  "morph.hud.biomass": "Blockmass",
+  "morph.message.biomassLocked": "Blockmass hasn't been unlocked yet.",
+  "morph.message.biomassNotInMode": "Blockmass is only used in DEFAULT mode.",
+  "command.morph.reloaded": "Morph config and blockmass upgrades reloaded",
+  "morph.upgrade.biomass_capacity.name": "Blockmass Capacity",
+  "morph.upgrade.biomass_capacity.desc": "How much Blockmass you can store.",
+  "morph.upgrade.biomass_abilities.desc": "Active abilities drain Blockmass.",
+  "morph.upgrade.biomass_ability_efficiency.desc": "Reduces the Blockmass crouching uses.",
+  "morph.upgrade.morph_variants.name": "Variants",
+  "morph.upgrade.morph_variants.desc": "Groups related blocks, such as wool colours and wood types, into one entry with variants.",
+  "morph.special.noBiomass": "Not enough Blockmass"
+}
