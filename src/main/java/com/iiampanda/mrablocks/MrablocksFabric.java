@@ -14,7 +14,6 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
@@ -29,12 +28,12 @@ public class MrablocksFabric implements ModInitializer
     @Override
     public void onInitialize()
     {
-        ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, BlockMorphs.ENTITY_ID);
         BlockMorphs.TYPE = Registry.register(BuiltInRegistries.ENTITY_TYPE, BlockMorphs.ENTITY_ID,
-                EntityType.Builder.<BlockMorphEntity>of(BlockMorphEntity::new, MobCategory.MISC).sized(1.0F, 1.0F).eyeHeight(0.8F).noSave().noSummon().fireImmune().build(key));
+                EntityType.Builder.<BlockMorphEntity>of(BlockMorphEntity::new, MobCategory.MISC).sized(1.0F, 1.0F).eyeHeight(0.8F).noSave().noSummon().fireImmune().build(BlockMorphs.ENTITY_ID.toString()));
         FabricDefaultAttributeRegistry.register(BlockMorphs.TYPE, LivingEntity.createLivingAttributes());
 
         AddonApi.provider = new BlockProvider();
+        AddonApi.keepAirborne = p -> BlockEffects.airLocked(p.getUUID());
         AddonApi.resourceNameKey = "mrablocks.blockmass";
         AddonApi.resourceAmountKey = "mrablocks.blockmass.amount";
         AddonApi.barFill = 0xFF7A8B99;
@@ -76,7 +75,7 @@ public class MrablocksFabric implements ModInitializer
                     effect(sp, sp.blockPosition(), true);
                 }
             }
-            return InteractionResult.PASS;
+            return net.minecraft.world.InteractionResultHolder.pass(player.getItemInHand(hand));
         });
 
         ServerTickEvents.END_SERVER_TICK.register(server ->

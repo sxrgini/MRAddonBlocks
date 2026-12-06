@@ -1,6 +1,6 @@
 package com.iiampanda.mrablocks;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public final class Mrablocks
 {
@@ -10,8 +10,8 @@ public final class Mrablocks
     {
     }
 
-    public static Identifier id(String path)
+    public static ResourceLocation id(String path)
     {
-        return Identifier.fromNamespaceAndPath(ID, path);
+        return ResourceLocation.fromNamespaceAndPath(ID, path);
     }
 }

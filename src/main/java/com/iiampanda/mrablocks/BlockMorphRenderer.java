@@ -1,25 +1,18 @@
 package com.iiampanda.mrablocks;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.block.MovingBlockRenderState;
+import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.core.BlockPos;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class BlockMorphRenderer extends EntityRenderer<BlockMorphEntity, BlockMorphRenderer.State>
+public class BlockMorphRenderer extends EntityRenderer<BlockMorphEntity>
 {
-    public static class State extends EntityRenderState
-    {
-        public final MovingBlockRenderState block = new MovingBlockRenderState();
-        public float yaw;
-        public boolean crouching;
-    }
-
     public BlockMorphRenderer(EntityRendererProvider.Context context)
     {
         super(context);
@@ -27,42 +20,25 @@ public class BlockMorphRenderer extends EntityRenderer<BlockMorphEntity, BlockMo
     }
 
     @Override
-    public State createRenderState()
+    public ResourceLocation getTextureLocation(BlockMorphEntity entity)
     {
-        return new State();
+        return InventoryMenu.BLOCK_ATLAS;
     }
 
     @Override
-    public void extractRenderState(BlockMorphEntity entity, State state, float partialTicks)
+    public void render(BlockMorphEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int light)
     {
-        super.extractRenderState(entity, state, partialTicks);
-        state.yaw = net.minecraft.util.Mth.rotLerp(partialTicks, entity.yBodyRotO, entity.yBodyRot);
-        state.crouching = entity.getPose() == net.minecraft.world.entity.Pose.CROUCHING;
         BlockState bs = BlockMorphs.renderState(BlockMorphs.blockOf(entity.block()));
-        BlockPos pos = BlockPos.containing(entity.getX(), entity.getBoundingBox().maxY, entity.getZ());
-        state.block.randomSeedPos = pos;
-        state.block.blockPos = pos;
-        state.block.blockState = bs;
-        if(entity.level() instanceof ClientLevel level)
-        {
-            state.block.biome = level.getBiome(pos);
-            state.block.cardinalLighting = level.cardinalLighting();
-            state.block.lightEngine = level.getLightEngine();
-        }
-    }
-
-    @Override
-    public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera)
-    {
+        float yaw = net.minecraft.util.Mth.rotLerp(partialTicks, entity.yBodyRotO, entity.yBodyRot);
         poseStack.pushPose();
-        if(state.crouching)
+        if(entity.getPose() == net.minecraft.world.entity.Pose.CROUCHING)
         {
             poseStack.translate(0.0F, 0.125F, 0.0F);
         }
-        poseStack.mulPose(new org.joml.Matrix4f().rotateY((float)Math.toRadians(180.0F - state.yaw)));
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
         poseStack.translate(-0.5F, 0.0F, -0.5F);
-        collector.submitMovingBlock(poseStack, state.block, state.outlineColor);
+        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(bs, poseStack, buffer, light, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
-        super.submit(state, poseStack, collector, camera);
+        super.render(entity, entityYaw, partialTicks, poseStack, buffer, light);
     }
 }
