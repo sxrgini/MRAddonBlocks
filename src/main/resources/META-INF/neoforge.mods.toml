@@ -1,0 +1,33 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "LGPL-3.0-only"
+
+[[mods]]
+modId = "mrablocks"
+version = "${version}"
+displayName = "Morph: Revived Addon - Blocks"
+logoFile = "icon.png"
+authors = "iiAmPanda"
+credits = "Addon for Morph: Revived by iiAmPanda. Original Morph mod by iChun."
+description = '''This addon changes Morph: Revived from Mobs to Blocks!'''
+
+[[dependencies.mrablocks]]
+modId = "neoforge"
+type = "required"
+versionRange = "[26.3,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.mrablocks]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.3,26.4)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.mrablocks]]
+modId = "morph"
+type = "required"
+versionRange = "[1.0.7,)"
+ordering = "AFTER"
+side = "BOTH"

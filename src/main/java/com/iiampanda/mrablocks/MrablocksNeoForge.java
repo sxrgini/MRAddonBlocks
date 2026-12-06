@@ -1,19 +1,10 @@
 package com.iiampanda.mrablocks;
 
 import com.iiampanda.morph.api.AddonApi;
-import com.iiampanda.morph.api.morph.MorphVariant;
 import com.iiampanda.morph.common.Morph;
 import com.iiampanda.morph.common.morph.MorphManager;
-import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
-import net.fabricmc.fabric.api.event.player.UseItemCallback;
-import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -23,16 +14,28 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
-public class MrablocksFabric implements ModInitializer
+@Mod(Mrablocks.ID)
+public class MrablocksNeoForge
 {
-    @Override
-    public void onInitialize()
+    public MrablocksNeoForge(IEventBus modBus)
     {
-        ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, BlockMorphs.ENTITY_ID);
-        BlockMorphs.TYPE = Registry.register(BuiltInRegistries.ENTITY_TYPE, BlockMorphs.ENTITY_ID,
-                EntityType.Builder.<BlockMorphEntity>of(BlockMorphEntity::new, MobCategory.MISC).sized(1.0F, 1.0F).eyeHeight(0.8F).noSave().noSummon().fireImmune().build(key));
-        FabricDefaultAttributeRegistry.register(BlockMorphs.TYPE, LivingEntity.createLivingAttributes());
+        modBus.addListener(RegisterEvent.class, event -> event.register(Registries.ENTITY_TYPE, helper ->
+        {
+            ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, BlockMorphs.ENTITY_ID);
+            BlockMorphs.TYPE = EntityType.Builder.<BlockMorphEntity>of(BlockMorphEntity::new, MobCategory.MISC).sized(1.0F, 1.0F).eyeHeight(0.8F).noSave().noSummon().fireImmune().build(key);
+            helper.register(BlockMorphs.ENTITY_ID, BlockMorphs.TYPE);
+        }));
+        modBus.addListener(EntityAttributeCreationEvent.class, event -> event.put(BlockMorphs.TYPE, LivingEntity.createLivingAttributes().build()));
 
         AddonApi.provider = new BlockProvider();
         AddonApi.resourceNameKey = "mrablocks.blockmass";
@@ -48,12 +51,16 @@ public class MrablocksFabric implements ModInitializer
         AddonApi.hiddenUpgrades.add("biomass_ability_efficiency");
         com.iiampanda.morph.common.biomass.Upgrades.TREE.keySet().removeAll(AddonApi.hiddenUpgrades);
 
-        PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, be) ->
+        IEventBus bus = NeoForge.EVENT_BUS;
+        bus.addListener(EventPriority.LOWEST, true, net.neoforged.neoforge.event.level.block.BreakBlockEvent.class, event ->
         {
-            if(!(player instanceof ServerPlayer sp) || !(MorphManager.mode() instanceof BlockMode))
+            if(event.isCanceled() || !(event.getPlayer() instanceof ServerPlayer sp) || !(MorphManager.mode() instanceof BlockMode))
             {
                 return;
             }
+            var level = sp.level();
+            var pos = event.getPos();
+            var state = level.getBlockState(pos);
             Block block = state.getBlock();
             if(!BlockMorphs.morphable(block))
             {
@@ -64,29 +71,26 @@ public class MrablocksFabric implements ModInitializer
             MorphManager.addBiomass(sp, Math.min(6D, 0.5D + hardness));
             effect(sp, pos, added);
         });
-
-        UseItemCallback.EVENT.register((player, level, hand) ->
+        bus.addListener(PlayerInteractEvent.RightClickItem.class, event ->
         {
-            if(player instanceof ServerPlayer sp && MorphManager.mode() instanceof BlockMode)
+            if(event.getEntity() instanceof ServerPlayer sp && MorphManager.mode() instanceof BlockMode)
             {
-                var stack = player.getItemInHand(hand);
+                var stack = sp.getItemInHand(event.getHand());
                 Block b = stack.is(Items.WATER_BUCKET) ? Blocks.WATER : stack.is(Items.LAVA_BUCKET) ? Blocks.LAVA : null;
                 if(b != null && MorphManager.acquire(sp, BlockMorphs.variantFor(b)))
                 {
                     effect(sp, sp.blockPosition(), true);
                 }
             }
-            return InteractionResult.PASS;
         });
-
-        ServerTickEvents.END_SERVER_TICK.register(server ->
+        bus.addListener(ServerTickEvent.Post.class, event ->
         {
-            for(ServerPlayer sp : server.getPlayerList().getPlayers())
+            for(ServerPlayer sp : event.getServer().getPlayerList().getPlayers())
             {
                 BlockEffects.tick(sp, false);
             }
         });
-        ServerPlayerEvents.LEAVE.register(sp -> BlockEffects.forget(sp.getUUID()));
+        bus.addListener(PlayerEvent.PlayerLoggedOutEvent.class, event -> BlockEffects.forget(event.getEntity().getUUID()));
     }
 
     private static void effect(ServerPlayer sp, net.minecraft.core.BlockPos pos, boolean newMorph)
