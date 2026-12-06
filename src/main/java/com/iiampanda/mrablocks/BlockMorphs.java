@@ -3,7 +3,7 @@ package com.iiampanda.mrablocks;
 import com.iiampanda.morph.api.morph.MorphVariant;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public final class BlockMorphs
 {
-    public static final Identifier ENTITY_ID = Mrablocks.id("block_morph");
+    public static final ResourceLocation ENTITY_ID = Mrablocks.id("block_morph");
 
     public static EntityType<BlockMorphEntity> TYPE;
 
@@ -35,12 +35,12 @@ public final class BlockMorphs
 
     public static Block blockOf(MorphVariant variant)
     {
-        return blockOf(variant.nbt.getStringOr("Block", "minecraft:stone"));
+        return blockOf(variant.nbt.contains("Block") ? variant.nbt.getString("Block") : "minecraft:stone");
     }
 
     public static Block blockOf(String id)
     {
-        Identifier parsed = Identifier.tryParse(id);
+        ResourceLocation parsed = ResourceLocation.tryParse(id);
         if(parsed == null)
         {
             return Blocks.STONE;

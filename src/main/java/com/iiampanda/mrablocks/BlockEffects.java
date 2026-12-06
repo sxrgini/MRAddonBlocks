@@ -46,6 +46,11 @@ public final class BlockEffects
         return BlockMorphs.isBlock(v) ? BlockMorphs.blockOf(v) : null;
     }
 
+    public static boolean airLocked(UUID id)
+    {
+        return AIR.contains(id) && ANCHORS.containsKey(id);
+    }
+
     public static boolean isLocked(Player player)
     {
         return ANCHORS.containsKey(player.getUUID());
@@ -147,16 +152,12 @@ public final class BlockEffects
                 }
                 else if(player instanceof ServerPlayer sp)
                 {
-                    if(AIR.contains(id))
-                    {
-                        sp.connection.resetFlyingTicks();
-                    }
-                    else if(player.distanceToSqr(anchor.x, anchor.y, anchor.z) > 0.25D)
+                    if(!AIR.contains(id) && player.distanceToSqr(anchor.x, anchor.y, anchor.z) > 0.25D)
                     {
                         player.setPos(anchor.x, anchor.y, anchor.z);
                     }
                 }
-                player.fallDistance = 0D;
+                player.fallDistance = 0F;
                 return;
             }
         }
@@ -189,7 +190,7 @@ public final class BlockEffects
         if(block == Blocks.COBWEB)
         {
             player.makeStuckInBlock(block.defaultBlockState(), new Vec3(0.25D, 0.05D, 0.25D));
-            player.fallDistance = 0D;
+            player.fallDistance = 0F;
         }
         else if(block == Blocks.SWEET_BERRY_BUSH)
         {
@@ -202,7 +203,7 @@ public final class BlockEffects
 
         if(block == Blocks.SLIME_BLOCK || block == Blocks.HONEY_BLOCK)
         {
-            player.fallDistance = 0D;
+            player.fallDistance = 0F;
         }
         else if(block == Blocks.HAY_BLOCK)
         {
@@ -272,7 +273,7 @@ public final class BlockEffects
                 }
                 away = away.normalize().scale(0.12D);
                 e.setDeltaMovement(e.getDeltaMovement().add(away.x, 0.02D, away.z));
-                e.needsSync = true;
+                e.hurtMarked = true;
                 if(block == Blocks.LAVA && t % 10 == 0 && e.distanceToSqr(player) < 6.25D)
                 {
                     e.igniteForSeconds(3F);
@@ -288,7 +289,7 @@ public final class BlockEffects
             AABB box = player.getBoundingBox().inflate(0.3D);
             for(Entity e : level.getEntities(player, box, x -> x instanceof LivingEntity))
             {
-                e.hurtServer(sl, sl.damageSources().cactus(), 1F);
+                e.hurt(sl.damageSources().cactus(), 1F);
             }
         }
         else if(block == Blocks.MAGMA_BLOCK && t % 10 == 0)

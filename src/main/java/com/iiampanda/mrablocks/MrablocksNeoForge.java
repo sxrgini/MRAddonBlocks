@@ -5,7 +5,6 @@ import com.iiampanda.morph.common.Morph;
 import com.iiampanda.morph.common.morph.MorphManager;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
@@ -31,13 +30,13 @@ public class MrablocksNeoForge
     {
         modBus.addListener(RegisterEvent.class, event -> event.register(Registries.ENTITY_TYPE, helper ->
         {
-            ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, BlockMorphs.ENTITY_ID);
-            BlockMorphs.TYPE = EntityType.Builder.<BlockMorphEntity>of(BlockMorphEntity::new, MobCategory.MISC).sized(1.0F, 1.0F).eyeHeight(0.8F).noSave().noSummon().fireImmune().build(key);
+            BlockMorphs.TYPE = EntityType.Builder.<BlockMorphEntity>of(BlockMorphEntity::new, MobCategory.MISC).sized(1.0F, 1.0F).eyeHeight(0.8F).noSave().noSummon().fireImmune().build(BlockMorphs.ENTITY_ID.toString());
             helper.register(BlockMorphs.ENTITY_ID, BlockMorphs.TYPE);
         }));
         modBus.addListener(EntityAttributeCreationEvent.class, event -> event.put(BlockMorphs.TYPE, LivingEntity.createLivingAttributes().build()));
 
         AddonApi.provider = new BlockProvider();
+        AddonApi.keepAirborne = p -> BlockEffects.airLocked(p.getUUID());
         AddonApi.resourceNameKey = "mrablocks.blockmass";
         AddonApi.resourceAmountKey = "mrablocks.blockmass.amount";
         AddonApi.barFill = 0xFF7A8B99;
@@ -52,7 +51,7 @@ public class MrablocksNeoForge
         com.iiampanda.morph.common.biomass.Upgrades.TREE.keySet().removeAll(AddonApi.hiddenUpgrades);
 
         IEventBus bus = NeoForge.EVENT_BUS;
-        bus.addListener(EventPriority.LOWEST, true, net.neoforged.neoforge.event.level.block.BreakBlockEvent.class, event ->
+        bus.addListener(EventPriority.LOWEST, true, net.neoforged.neoforge.event.level.BlockEvent.BreakEvent.class, event ->
         {
             if(event.isCanceled() || !(event.getPlayer() instanceof ServerPlayer sp) || !(MorphManager.mode() instanceof BlockMode))
             {
@@ -60,7 +59,7 @@ public class MrablocksNeoForge
             }
             var level = sp.level();
             var pos = event.getPos();
-            var state = level.getBlockState(pos);
+            var state = event.getState();
             Block block = state.getBlock();
             if(!BlockMorphs.morphable(block))
             {

@@ -1,11 +1,14 @@
 package com.iiampanda.mrablocks;
 
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+
+import java.util.List;
 
 public class BlockMorphEntity extends LivingEntity
 {
@@ -22,22 +25,42 @@ public class BlockMorphEntity extends LivingEntity
     }
 
     @Override
+    public Iterable<ItemStack> getArmorSlots()
+    {
+        return List.of();
+    }
+
+    @Override
+    public ItemStack getItemBySlot(EquipmentSlot slot)
+    {
+        return ItemStack.EMPTY;
+    }
+
+    @Override
+    public void setItemSlot(EquipmentSlot slot, ItemStack stack)
+    {
+    }
+
+    @Override
     public HumanoidArm getMainArm()
     {
         return HumanoidArm.RIGHT;
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output)
+    public void addAdditionalSaveData(CompoundTag tag)
     {
-        super.addAdditionalSaveData(output);
-        output.putString("Block", block);
+        super.addAdditionalSaveData(tag);
+        tag.putString("Block", block);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input)
+    public void readAdditionalSaveData(CompoundTag tag)
     {
-        super.readAdditionalSaveData(input);
-        block = input.getStringOr("Block", "minecraft:stone");
+        super.readAdditionalSaveData(tag);
+        if(tag.contains("Block"))
+        {
+            block = tag.getString("Block");
+        }
     }
 }
